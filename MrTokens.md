@@ -1,9 +1,10 @@
-# Parsing Time Strings with MrTokens
+# MrTokens
 
 The MrTokens set of tokens allows for parsing and automatic conversion of time segments. The table contains all tokens and their meanings. Examples of using the tokens are given below.
 
 * [Table of Tokens](#table-of-tokens)
 * [Matching Token Patterns](#matching-token-patterns)
+* [Tokens & Regular Expressions](#tokens-and-regular-expressions)
 * [Extracting Tokens](#extracting-tokens)
 
 ## Table of Tokens
