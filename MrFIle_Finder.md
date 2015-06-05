@@ -23,13 +23,13 @@ extending through several days, months, or years. To search for these files, we 
 
 ```
 ;Directory structure with MrTokens
-directory = '/Users/argall/Documents/Work/Data/RBSP/Ephemeris/A/%Y/%M/'
+directory = '/Users/argall/Documents/Work/Data/RBSP/Ephemeris/%((A|B)%)/%Y/%M/'
 
 ;File names with MrTokens
 filename = 'rbsp%((a|b)%)_def_MagEphem_TS04D_20131101_v*.h5'
 ```
 
-The `%Y`, `%M`, and `%d` tokens will find the year, month, and day, respectively. Substituting the file version with the wildcard `'*'` will ensure we capture all versions, and the `%(` and `%)` tokens protect the regular expression `(a|b)` from being considered as part of the file name.
+The `%Y`, `%M`, and `%d` tokens will find the year, month, and day, respectively. Substituting the file version with the wildcard `'*'` will ensure we capture all versions, and the `%(` and `%)` tokens protect the regular expressions `(A|B)` and `(a|b)` from being considered as part of the file name.
 
 -------
 
