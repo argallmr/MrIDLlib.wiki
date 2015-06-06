@@ -5,14 +5,17 @@
 
 `MrFile_Search` is a wrapper for [`MrFile_Finder`][1], allowing you to filter files by start time, end time, version numbers, and more. These tutorials will demonstrate the functionality of `MrFile_Search` and demonstrate the difference in search results when file names include both a start and end time or just a start time. Data files from Cluster (MMS) will be used in the former (latter) case to provide a practical demonstration.
 
-* MMS
+* [MMS](#mms)
   * [Basic Search](#basic-search)
   * [Most Recent Version](#most-recent-version)
   * [Specific Version](#specific-version)
   * [Filter by Time Interval](#filter-by-time-interval)
-    * [TStart](#tstart)
-      * [Improving TStart](#improving-tstart)
-    * [TEnd](#tend)
+    * [Start Time](#tstart)
+      * [Closest Match](#closest-match-(1))
+    * [End Time](#tend)
+      * [Closest Match](#closest-match-(2))
+  * Version Numbers
+  * Time Orders
 
 # MMS
 
@@ -102,7 +105,7 @@ Only 4 of the 36 unique files have been updated to the latest version. Time to c
 
 MMS file names include a start-time, but not an end-time. This makes it difficult to filter precisely. Furthermore, the start time may include the year, month, day, hour minute, and second, or just the year, month, and day. I will demonstrate how to deal with all of these cases.
 
-### `TStart`
+### Start Time
 
 We can use the `TSTART` keyword to filter out files that do not include a start time. Because there is no end-time in the file name, however, there is no way to know when the files end. Thus, the search will return all files that start at or before `TSTART`, regardless of when they end.
 
@@ -127,7 +130,7 @@ IDL> print, files   ;3 of 11
 
 Note that the lack of time information in the file name caused all files on and before `2015-04-24` to be returned.
 
-#### Improving `TStart`
+#### Closest Match (1)
 
 To improve the time filter and prevent extra files from creeping into the results, use the `/CLOSEST` keyword. It will return only the closest match to the given value of `TSTART`.
 
@@ -146,4 +149,46 @@ IDL> print, files
 
 A side effect is that it cares only about time and treats all spacecraft the same. One would have to perform four searches -- one for each spacecraft -- in order to find a set of files for the same day.
 
-### `TEnd`
+### End Time
+
+You can use the `TEND` keyword to specify the end of a data interval.
+
+```
+files = MrFile_Search(file_pattern, $
+                      COUNT     = count, $
+                      TSTART    = '2015-04-24T00:00:00Z', $
+                      TEND      = '2015-04-25T23:59:59Z', $
+                      TIMEORDER = '%Y%M%d')
+
+;Show results for MMS1 only
+IDL> print, count
+          13
+IDL> print, files
+/nfs/mmsa/sdc/mms1/edi/slow/l1a/efield/2015/04/mms1_edi_slow_l1a_efield_20150419_v0.5.0.cdf
+/nfs/mmsa/sdc/mms1/edi/slow/l1a/efield/2015/04/mms1_edi_slow_l1a_efield_20150421_v0.5.0.cdf
+/nfs/mmsa/sdc/mms1/edi/slow/l1a/efield/2015/04/mms1_edi_slow_l1a_efield_20150424_v0.5.0.cdf
+/nfs/mmsa/sdc/mms1/edi/slow/l1a/efield/2015/04/mms1_edi_slow_l1a_efield_20150425_v0.5.0.cdf
+```
+
+With file names that contain only a start time, `MrFile_Search` will find all files that start before `TEND`, regardless of the last time contained in the file. This is because the end time of the file is unknown. To fix this problem, we will use the `CLOSEST` keyword again.
+
+#### Closest Match (2)
+
+The `CLOSEST` keyword will find the file with start time closest to `TEND` -- exactly the same as `TSTART` does. If `TSTART` is also provided, those two files, and all files in between will be returned.
+
+```
+files = MrFile_Search(file_pattern, /CLOSEST, $
+                      COUNT     = count, $
+                      TSTART    = '2015-04-24T00:00:00Z', $
+                      TEND      = '2015-04-25T23:59:59Z', $
+                      TIMEORDER = '%Y%M%d')
+
+;Show results
+IDL> print, count
+           2
+IDL> print, files
+/nfs/mmsa/sdc/mms1/edi/slow/l1a/efield/2015/04/mms1_edi_slow_l1a_efield_20150424_v0.5.0.cdf
+/nfs/mmsa/sdc/mms1/edi/slow/l1a/efield/2015/04/mms1_edi_slow_l1a_efield_20150425_v0.5.0.cdf
+```
+
+If the times are repeated, as they are here because we have multiple spacecraft, the first file closest to `TSTART`, the first first file closest to `TEND`, and each file in between are selected. That means we captured files from only MMS1. To get multi-spacecraft results, change `file_pattern` so that files from a single spacecraft are found.
