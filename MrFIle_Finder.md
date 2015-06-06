@@ -4,7 +4,10 @@
 
 `MrFile_Finder` is a recursive search function. It recurses along time elements in a directory structure using [MrTokens][1].
 
-------------
+* [Using Tokens](#represent-file-path-with-tokens)
+* [Search](#search)
+
+## Represent File Path with Tokens
 
 Let's say you have a directory structure like this
 
@@ -31,9 +34,9 @@ filename = 'rbsp%((a|b)%)_def_MagEphem_TS04D_20131101_v*.h5'
 
 The `%Y`, `%M`, and `%d` tokens will find the year, month, and day, respectively. Substituting the file version with the wildcard `'*'` will ensure we capture all versions, and the `%(` and `%)` tokens protect the regular expressions `(A|B)` and `(a|b)` from being considered as part of the file name.
 
--------
+## Search
 
-Now, Perform the search with these strings
+Now, perform the search with these strings
 
 ```
 ;Combine the directory and file names
